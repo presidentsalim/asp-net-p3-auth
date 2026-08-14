@@ -1,0 +1,148 @@
+@model IEnumerable<AuthSystem.ViewModels.UserManagementViewModel>
+@{
+    ViewData["Title"] = "Manage Users";
+    Layout = "_Layout";
+}
+
+<div>
+    @* ── Header ── *@
+    <div class="dashboard-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+        <div>
+            <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
+                <span class="role-badge role-badge-admin"><i class="bi bi-shield-fill-check"></i> Admin Panel</span>
+            </div>
+            <h1 class="dashboard-title">User Management</h1>
+            <p class="dashboard-subtitle">@Model.Count() total users registered in the system</p>
+        </div>
+        <a asp-controller="Dashboard" asp-action="Index" class="btn-secondary-custom" id="backDashboard">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    @* ── Summary Stats ── *@
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:2rem;">
+        <div class="card-stat">
+            <div class="stat-icon" style="background:rgba(168,85,247,0.15);">👑</div>
+            <div class="stat-value" style="color:var(--admin-color);">@Model.Count(u => u.CurrentRole == "Admin")</div>
+            <div class="stat-label">Admins</div>
+        </div>
+        <div class="card-stat">
+            <div class="stat-icon" style="background:rgba(59,130,246,0.15);">👔</div>
+            <div class="stat-value" style="color:#60a5fa;">@Model.Count(u => u.CurrentRole == "Manager")</div>
+            <div class="stat-label">Managers</div>
+        </div>
+        <div class="card-stat">
+            <div class="stat-icon" style="background:rgba(16,185,129,0.15);">👤</div>
+            <div class="stat-value" style="color:var(--success);">@Model.Count(u => u.CurrentRole == "User")</div>
+            <div class="stat-label">Users</div>
+        </div>
+    </div>
+
+    @* ── User Table ── *@
+    <div class="card-glass" style="padding:0; overflow:hidden;">
+        <div style="padding:1.25rem 1.5rem; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:0.5rem;">
+            <i class="bi bi-people-fill" style="color:var(--accent-light);"></i>
+            <h2 style="font-size:1rem; font-weight:700; margin:0;">All Users</h2>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table class="table-custom" id="usersTable">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Department</th>
+                        <th>Current Role</th>
+                        <th>Joined</th>
+                        <th>Change Role</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        var initials = string.Join("", user.FullName.Split(' ').Take(2).Select(w => w.FirstOrDefault()));
+                        <tr id="user-row-@user.UserId">
+                            <td>
+                                <div class="user-cell">
+                                    <div class="user-avatar-sm">@initials.ToUpper()</div>
+                                    <div>
+                                        <div style="font-weight:600;">@user.FullName</div>
+                                        <div style="font-size:0.75rem; color:var(--text-muted);">@user.Email</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@user.Department</td>
+                            <td>
+                                @{
+                                    var badgeClass = user.CurrentRole == "Admin" ? "role-badge-admin"
+                                        : user.CurrentRole == "Manager" ? "role-badge-manager"
+                                        : "role-badge-user";
+                                    var roleIcon = user.CurrentRole == "Admin" ? "👑"
+                                        : user.CurrentRole == "Manager" ? "👔" : "👤";
+                                }
+                                <span class="role-badge @badgeClass">@roleIcon @user.CurrentRole</span>
+                            </td>
+                            <td style="color:var(--text-muted);">@user.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <form asp-controller="Admin" asp-action="ChangeRole" method="post" style="display:flex; align-items:center; gap:0.5rem;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="userId" value="@user.UserId" />
+                                    <select name="newRole" class="select-sm" id="roleSelect-@user.UserId">
+                                        @foreach (var role in user.AvailableRoles)
+                                        {
+                                            if (role == user.CurrentRole)
+                                            {
+                                                <option value="@role" selected>@role</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@role">@role</option>
+                                            }
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn-success-custom" id="changeRole-@user.UserId">
+                                        <i class="bi bi-arrow-repeat"></i> Apply
+                                    </button>
+                                </form>
+                            </td>
+                            <td>
+                                <form asp-controller="Admin" asp-action="DeleteUser" method="post"
+                                      onsubmit="return confirm('Delete @user.FullName? This cannot be undone.');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="userId" value="@user.UserId" />
+                                    <button type="submit" class="btn-danger-custom" id="deleteUser-@user.UserId">
+                                        <i class="bi bi-trash-fill"></i> Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div style="padding:3rem; text-align:center; color:var(--text-muted);">
+                <i class="bi bi-people" style="font-size:2rem; display:block; margin-bottom:0.75rem;"></i>
+                No users found.
+            </div>
+        }
+    </div>
+
+    @* ── Key Code Snippet ── *@
+    <div class="card-glass" style="margin-top:1.5rem;">
+        <h2 style="font-size:0.9rem; font-weight:700; margin-bottom:1rem; color:var(--text-secondary);">
+            <i class="bi bi-code-slash"></i> How Role-Based Authorization Works
+        </h2>
+        <div style="background:var(--bg-secondary); border:1px solid var(--border); border-radius:var(--radius); padding:1rem; font-family:monospace; font-size:0.78rem; color:#a5f3fc; line-height:1.8; overflow-x:auto;">
+            <span style="color:#f472b6;">[Authorize(Roles = "Admin")]</span><br/>
+            <span style="color:#86efac;">public</span> <span style="color:#86efac;">IActionResult</span> ManageUsers()<br/>
+            {<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#94a3b8;">// Only Admin role can reach this action</span><br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#86efac;">var</span> users = _userManager.Users.ToList();<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#86efac;">return</span> View(users);<br/>
+            }
+        </div>
+    </div>
+</div>

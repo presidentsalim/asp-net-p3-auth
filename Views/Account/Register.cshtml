@@ -1,0 +1,157 @@
+@model AuthSystem.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+    Layout = "_Layout";
+}
+
+<div class="container-auth" style="padding-top:2rem; padding-bottom:3rem; max-width:500px;">
+
+    <div class="auth-header">
+        <div class="auth-logo">✨</div>
+        <h1 class="auth-title">Create Account</h1>
+        <p class="auth-subtitle">Join AuthSystem — takes less than a minute</p>
+        <div style="margin-top:0.75rem;">
+            <span class="feature-pill"><i class="bi bi-shield-check"></i> Encrypted Password</span>
+            <span class="feature-pill"><i class="bi bi-person-badge"></i> Role-Based Access</span>
+            <span class="feature-pill"><i class="bi bi-lock"></i> Secure Sessions</span>
+        </div>
+    </div>
+
+    <div class="card-glass">
+
+        @Html.ValidationSummary(true, "", new { @class = "validation-summary-errors" })
+
+        <form asp-action="Register" method="post" id="registerForm">
+            @Html.AntiForgeryToken()
+
+            <div class="form-group-custom">
+                <label asp-for="FullName" class="form-label-custom">Full Name</label>
+                <div class="input-icon-wrapper">
+                    <span class="input-icon"><i class="bi bi-person-fill"></i></span>
+                    <input asp-for="FullName"
+                           id="fullName"
+                           class="form-control-custom"
+                           placeholder="John Doe"
+                           autocomplete="name" />
+                </div>
+                <span asp-validation-for="FullName" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group-custom">
+                <label asp-for="Email" class="form-label-custom">Email Address</label>
+                <div class="input-icon-wrapper">
+                    <span class="input-icon"><i class="bi bi-envelope-fill"></i></span>
+                    <input asp-for="Email"
+                           id="regEmail"
+                           class="form-control-custom"
+                           placeholder="you@example.com"
+                           autocomplete="email" />
+                </div>
+                <span asp-validation-for="Email" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group-custom">
+                <label asp-for="Department" class="form-label-custom">Department</label>
+                <div class="input-icon-wrapper">
+                    <span class="input-icon"><i class="bi bi-building"></i></span>
+                    <input asp-for="Department"
+                           id="department"
+                           class="form-control-custom"
+                           placeholder="e.g. Engineering, Marketing..." />
+                </div>
+                <span asp-validation-for="Department" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group-custom">
+                <label asp-for="Password" class="form-label-custom">Password</label>
+                <div class="input-icon-wrapper">
+                    <span class="input-icon"><i class="bi bi-lock-fill"></i></span>
+                    <input asp-for="Password"
+                           id="regPassword"
+                           class="form-control-custom"
+                           placeholder="Min. 6 characters"
+                           autocomplete="new-password" />
+                </div>
+                <span asp-validation-for="Password" class="field-validation-error"></span>
+                <div class="progress-bar-custom" id="pwStrengthBar" style="display:none;">
+                    <div class="progress-fill" id="pwStrengthFill" style="width:0%;"></div>
+                </div>
+            </div>
+
+            <div class="form-group-custom">
+                <label asp-for="ConfirmPassword" class="form-label-custom">Confirm Password</label>
+                <div class="input-icon-wrapper">
+                    <span class="input-icon"><i class="bi bi-lock-fill"></i></span>
+                    <input asp-for="ConfirmPassword"
+                           id="confirmPassword"
+                           class="form-control-custom"
+                           placeholder="Repeat password"
+                           autocomplete="new-password" />
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="field-validation-error"></span>
+            </div>
+
+            @* Role Selection *@
+            <div class="form-group-custom">
+                <label class="form-label-custom">Select Your Role</label>
+                <div class="role-selector">
+                    <label class="role-option">
+                        <input type="radio" name="Role" id="roleUser" value="User" checked />
+                        <div class="role-card">
+                            <span class="role-icon">👤</span>
+                            <span class="role-name">User</span>
+                            <span class="role-desc">Standard access</span>
+                        </div>
+                    </label>
+                    <label class="role-option">
+                        <input type="radio" name="Role" id="roleManager" value="Manager" />
+                        <div class="role-card">
+                            <span class="role-icon">👔</span>
+                            <span class="role-name">Manager</span>
+                            <span class="role-desc">Team dashboard</span>
+                        </div>
+                    </label>
+                </div>
+                <span asp-validation-for="Role" class="field-validation-error"></span>
+            </div>
+
+            <div class="divider">or</div>
+
+            <button type="submit" class="btn-primary-custom" id="registerBtn">
+                <i class="bi bi-person-plus-fill"></i>&nbsp; Create Account
+            </button>
+        </form>
+    </div>
+
+    <div class="auth-footer-link">
+        Already have an account? <a asp-controller="Account" asp-action="Login" id="loginLink">Sign in →</a>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Password strength meter
+        const pwInput = document.getElementById('regPassword');
+        const bar = document.getElementById('pwStrengthBar');
+        const fill = document.getElementById('pwStrengthFill');
+
+        pwInput.addEventListener('input', function () {
+            const val = this.value;
+            if (!val) { bar.style.display = 'none'; return; }
+            bar.style.display = 'block';
+
+            let score = 0;
+            if (val.length >= 6) score += 25;
+            if (val.length >= 10) score += 25;
+            if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score += 25;
+            if (/[0-9]/.test(val)) score += 15;
+            if (/[^A-Za-z0-9]/.test(val)) score += 10;
+
+            fill.style.width = Math.min(score, 100) + '%';
+            fill.style.background = score < 40 ? '#ef4444'
+                : score < 70 ? '#f59e0b'
+                : 'linear-gradient(90deg, #6366f1 0%, #a855f7 100%)';
+        });
+    </script>
+}

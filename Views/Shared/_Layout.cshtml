@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="AuthSystem — Secure user authentication and role-based access control." />
+    <title>@ViewData["Title"] — AuthSystem</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+</head>
+<body>
+
+    @* ── Navbar ── *@
+    <nav class="navbar-dark-custom">
+        <div style="max-width:1200px; margin:0 auto; padding:0 1.5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
+
+            <a asp-controller="Account" asp-action="Login" class="navbar-brand-custom">
+                <span class="brand-icon">🔐</span>
+                AuthSystem
+            </a>
+
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Dashboard" asp-action="Index" class="nav-link-custom">
+                        <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                    </a>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Admin" asp-action="ManageUsers" class="nav-link-custom">
+                            <i class="bi bi-people-fill"></i> Manage Users
+                        </a>
+                        <span class="nav-pill-badge role-badge-admin">Admin</span>
+                    }
+                    else if (User.IsInRole("Manager"))
+                    {
+                        <span class="nav-pill-badge role-badge-manager">Manager</span>
+                    }
+                    else
+                    {
+                        <span class="nav-pill-badge role-badge-user">User</span>
+                    }
+
+                    <div class="nav-user-info">
+                        <div class="nav-avatar">@(User.Identity.Name?.Substring(0,1).ToUpper() ?? "U")</div>
+                        <span style="color:var(--text-secondary); font-size:0.8rem;">@User.Identity.Name</span>
+                    </div>
+
+                    <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-secondary-custom">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="nav-link-custom">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </a>
+                    <a asp-controller="Account" asp-action="Register" class="btn-secondary-custom">
+                        <i class="bi bi-person-plus-fill"></i> Register
+                    </a>
+                }
+            </div>
+        </div>
+    </nav>
+
+    @* ── Main ── *@
+    <main class="page-wrapper">
+        <div style="max-width:1200px; margin:0 auto; padding:0 1.5rem;">
+
+            @* Global alerts *@
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="toast-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="toast-error">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+
+            @RenderBody()
+        </div>
+    </main>
+
+    @* ── Footer ── *@
+    <footer style="border-top:1px solid var(--border); padding:1.5rem; text-align:center; color:var(--text-muted); font-size:0.78rem; margin-top:2rem;">
+        © @DateTime.Now.Year AuthSystem &nbsp;·&nbsp; Built with ASP.NET Core Identity &nbsp;·&nbsp;
+        <span style="color:var(--accent-light);">🔒 Secure</span>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

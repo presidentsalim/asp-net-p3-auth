@@ -1,0 +1,30 @@
+## Ignore build outputs
+bin/
+obj/
+
+## SQLite database files
+*.db
+*.db-shm
+*.db-wal
+
+## User secrets
+**/secrets.json
+appsettings.Development.json
+
+## VS / Rider
+.vs/
+.idea/
+*.user
+*.suo
+
+## Logs
+logs/
+*.log
+
+## NuGet
+*.nupkg
+.nuget/
+
+## OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = "Access Denied";
+    Layout = "_Layout";
+}
+
+<div style="max-width:480px; margin:4rem auto; text-align:center;">
+    <div style="font-size:4rem; margin-bottom:1rem;">🚫</div>
+    <h1 style="font-size:1.75rem; font-weight:800; margin-bottom:0.75rem;">Access Denied</h1>
+    <p style="color:var(--text-secondary); margin-bottom:2rem;">
+        You don't have permission to access this page. Please contact your administrator
+        or switch to an account with the required role.
+    </p>
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+        <a asp-controller="Dashboard" asp-action="Index" class="btn-secondary-custom" id="backDashboard">
+            <i class="bi bi-grid-1x2-fill"></i> My Dashboard
+        </a>
+        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn-danger-custom" id="logoutBtn">
+                <i class="bi bi-box-arrow-right"></i> Switch Account
+            </button>
+        </form>
+    </div>
+</div>

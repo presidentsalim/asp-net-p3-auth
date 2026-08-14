@@ -1,0 +1,116 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "_Layout";
+}
+
+<div>
+    @* ── Header ── *@
+    <div class="dashboard-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+        <div>
+            <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
+                <span class="role-badge role-badge-admin"><i class="bi bi-shield-fill-check"></i> Admin</span>
+            </div>
+            <h1 class="dashboard-title">Welcome, <span class="gradient-text">@ViewBag.UserName</span> 👋</h1>
+            <p class="dashboard-subtitle">System Administrator · @ViewBag.Department</p>
+        </div>
+        <a asp-controller="Admin" asp-action="ManageUsers" class="btn-secondary-custom" id="manageUsersBtn">
+            <i class="bi bi-people-fill"></i> Manage Users
+        </a>
+    </div>
+
+    @* ── Stats ── *@
+    <div class="dashboard-grid">
+        <div class="card-stat">
+            <div class="stat-icon" style="background:rgba(168,85,247,0.15);">👥</div>
+            <div class="stat-value gradient-text">@ViewBag.TotalUsers</div>
+            <div class="stat-label">Total Users</div>
+        </div>
+        <div class="card-stat">
+            <div class="stat-icon" style="background:rgba(99,102,241,0.15);">🔐</div>
+            <div class="stat-value" style="color:var(--accent-light);">3</div>
+            <div class="stat-label">Active Roles</div>
+        </div>
+        <div class="card-stat">
+            <div class="stat-icon" style="background:rgba(16,185,129,0.15);">✅</div>
+            <div class="stat-value" style="color:var(--success);">100%</div>
+            <div class="stat-label">System Health</div>
+        </div>
+        <div class="card-stat">
+            <div class="stat-icon" style="background:rgba(245,158,11,0.15);">🛡️</div>
+            <div class="stat-value" style="color:var(--warning);">PBKDF2</div>
+            <div class="stat-label">Encryption</div>
+        </div>
+    </div>
+
+    @* ── Account Info + Concepts ── *@
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; flex-wrap:wrap;">
+
+        <div class="card-glass">
+            <h2 style="font-size:1rem; font-weight:700; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.5rem;">
+                <span style="color:var(--admin-color);">⚙️</span> Account Details
+            </h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Email</div>
+                    <div class="info-value" style="font-size:0.8rem;">@ViewBag.Email</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Role</div>
+                    <div class="info-value"><span class="role-badge role-badge-admin">Admin</span></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Department</div>
+                    <div class="info-value">@ViewBag.Department</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Member Since</div>
+                    <div class="info-value" style="font-size:0.8rem;">@(((DateTime?)ViewBag.CreatedAt)?.ToString("MMM dd, yyyy") ?? "N/A")</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-glass">
+            <h2 style="font-size:1rem; font-weight:700; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.5rem;">
+                <span>📚</span> Concepts Demonstrated
+            </h2>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:0.625rem;">
+                @foreach (var item in new[] {
+                    ("bi-shield-lock-fill", "#6366f1", "ASP.NET Core Identity"),
+                    ("bi-key-fill", "#a855f7", "PBKDF2 Password Hashing"),
+                    ("bi-person-badge-fill", "#3b82f6", "Role-Based Authorization"),
+                    ("bi-cookie", "#10b981", "Cookie Session Management"),
+                    ("bi-check2-square", "#f59e0b", "Anti-Forgery Token Validation"),
+                    ("bi-database-fill", "#ef4444", "EF Core + SQLite")
+                })
+                {
+                    <li style="display:flex; align-items:center; gap:0.625rem; font-size:0.85rem; color:var(--text-secondary);">
+                        <i class="bi @item.Item1" style="color:@item.Item2; font-size:1rem;"></i>
+                        @item.Item3
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    @* ── Admin Privileges ── *@
+    <div class="card-glass" style="margin-top:1.5rem;">
+        <h2 style="font-size:1rem; font-weight:700; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.5rem;">
+            <span style="color:var(--admin-color);">🔑</span> Admin Privileges
+        </h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.75rem;">
+            @foreach (var priv in new[] {
+                ("bi-people-fill", "User Management", "View, edit & delete users"),
+                ("bi-arrow-left-right", "Role Assignment", "Promote or demote users"),
+                ("bi-trash-fill", "Account Deletion", "Remove inactive users"),
+                ("bi-eye-fill", "Full Visibility", "Access all dashboards")
+            })
+            {
+                <div style="padding:1rem; background:rgba(168,85,247,0.06); border:1px solid rgba(168,85,247,0.15); border-radius:var(--radius);">
+                    <i class="bi @priv.Item1" style="color:var(--admin-color); font-size:1.25rem; display:block; margin-bottom:0.5rem;"></i>
+                    <div style="font-weight:600; font-size:0.85rem; margin-bottom:0.2rem;">@priv.Item2</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted);">@priv.Item3</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,78 @@
+@model AuthSystem.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+    Layout = "_Layout";
+}
+
+<div class="container-auth" style="padding-top:3rem; padding-bottom:3rem;">
+
+    <div class="auth-header">
+        <div class="auth-logo">🔐</div>
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-subtitle">Sign in to access your dashboard</p>
+    </div>
+
+    <div class="card-glass">
+
+        @Html.ValidationSummary(true, "", new { @class = "validation-summary-errors" })
+
+        <form asp-action="Login" method="post" id="loginForm">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+            <div class="form-group-custom">
+                <label asp-for="Email" class="form-label-custom">Email Address</label>
+                <div class="input-icon-wrapper">
+                    <span class="input-icon"><i class="bi bi-envelope-fill"></i></span>
+                    <input asp-for="Email"
+                           id="loginEmail"
+                           class="form-control-custom"
+                           placeholder="you@example.com"
+                           autocomplete="email" />
+                </div>
+                <span asp-validation-for="Email" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group-custom">
+                <label asp-for="Password" class="form-label-custom">Password</label>
+                <div class="input-icon-wrapper">
+                    <span class="input-icon"><i class="bi bi-lock-fill"></i></span>
+                    <input asp-for="Password"
+                           id="loginPassword"
+                           class="form-control-custom"
+                           placeholder="••••••••"
+                           autocomplete="current-password" />
+                </div>
+                <span asp-validation-for="Password" class="field-validation-error"></span>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                <label class="checkbox-custom">
+                    <input asp-for="RememberMe" id="rememberMe" />
+                    Remember me for 8 hours
+                </label>
+            </div>
+
+            <button type="submit" class="btn-primary-custom" id="loginBtn">
+                <i class="bi bi-box-arrow-in-right"></i>&nbsp; Sign In
+            </button>
+        </form>
+    </div>
+
+    <div class="auth-footer-link">
+        Don't have an account? <a asp-controller="Account" asp-action="Register" id="registerLink">Create one →</a>
+    </div>
+
+    <div style="margin-top:2rem; padding:1.25rem; background:rgba(99,102,241,0.06); border:1px solid rgba(99,102,241,0.2); border-radius:var(--radius); font-size:0.8rem; color:var(--text-secondary);">
+        <p style="font-weight:600; color:var(--accent-light); margin-bottom:0.5rem;">
+            <i class="bi bi-info-circle-fill"></i> Demo Admin Credentials
+        </p>
+        <p>Email: <code style="color:var(--text-primary);">admin@auth.com</code></p>
+        <p>Password: <code style="color:var(--text-primary);">Admin@123</code></p>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
